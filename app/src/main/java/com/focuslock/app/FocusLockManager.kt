@@ -9,6 +9,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import android.provider.Telephony
+import android.telecom.TelecomManager
 import android.text.TextUtils
 import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
@@ -71,10 +73,13 @@ object FocusLockManager {
         )
         if (tamperPackages.contains(packageName)) return false
 
-        // Always allow FocusLock itself, SystemUI, default Launcher, and active Input Methods (keyboard)
+        // Always allow FocusLock, SystemUI, Launcher, Keyboard, Calls/Dialer, and SMS/Messages
         if (packageName == context.packageName) return true
         if (packageName == "com.android.systemui") return true
+        if (packageName == "com.android.incallui" || packageName == "com.android.server.telecom") return true
         if (packageName == getDefaultLauncherPackage(context)) return true
+        if (packageName == getDefaultDialerPackage(context)) return true
+        if (packageName == getDefaultSmsPackage(context)) return true
         if (isInputMethodPackage(context, packageName)) return true
 
         return getAllowedPackages(context).contains(packageName)
@@ -84,6 +89,15 @@ object FocusLockManager {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val resolveInfo = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         return resolveInfo?.activityInfo?.packageName
+    }
+
+    private fun getDefaultDialerPackage(context: Context): String? {
+        val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        return tm?.defaultDialerPackage
+    }
+
+    private fun getDefaultSmsPackage(context: Context): String? {
+        return Telephony.Sms.getDefaultSmsPackage(context)
     }
 
     private fun isInputMethodPackage(context: Context, packageName: String): Boolean {
