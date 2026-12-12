@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusForge: Memory &amp; Study Arena — Shiv Shankar • MRPSS Pvt. Ltd.</title>
+<style>
+  :root {
+    --bg: #070B19;
+    --panel: #0F172A;
+    --panel2: #16203B;
+    --border: #26355E;
+    --gold: #FACC15;
+    --cyan: #38BDF8;
+    --green: #4ADE80;
+    --red: #F87171;
+    --purple: #C084FC;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: linear-gradient(90deg, #0B132B, #162447);
+    border-bottom: 2px solid var(--gold);
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+  .brand small { color: var(--muted); font-size: 11.5px; }
+  .hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 11px; font-size: 12px; font-weight: 700;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(250,204,21,0.45); }
+  .pill.cyan { color: var(--cyan); border-color: rgba(56,189,248,0.45); }
+  .pill.green { color: var(--green); border-color: rgba(74,222,128,0.45); }
+  button {
+    cursor: pointer; border: none; border-radius: 10px; padding: 9px 14px;
+    font-weight: 700; font-size: 13px; transition: transform 0.08s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-gold { background: var(--gold); color: #090D1C; }
+  .btn-cyan { background: var(--cyan); color: #071324; }
+  .btn-dark { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  .btn-dark.active { border-color: var(--gold); color: var(--gold); }
+  .btn-red { background: #7F1D1D; color: #FEE2E2; border: 1px solid var(--red); }
+
+  main { max-width: 1120px; width: 100%; margin: 16px auto; padding: 0 14px; flex: 1; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  .card h2, .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+
+  /* Focus Lock Timer */
+  .timer-ring {
+    font-size: 46px; font-weight: 800; text-align: center; letter-spacing: 2px;
+    color: var(--gold); margin: 10px 0; font-variant-numeric: tabular-nums;
+  }
+  .bar-wrap { background: #090E1D; border-radius: 999px; height: 12px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); width: 0%; transition: width 0.3s; }
+
+  /* Memory Grid */
+  .mem-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-width: 340px; margin: 14px auto;
+  }
+  .mem-tile {
+    aspect-ratio: 1; border-radius: 14px; background: var(--panel2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none;
+    transition: all 0.14s;
+  }
+  .mem-tile.lit {
+    background: linear-gradient(135deg, #FACC15, #F59E0B); color: #070B19;
+    border-color: #FEF08A; transform: scale(1.04); box-shadow: 0 0 22px rgba(250,204,21,0.65);
+  }
+  .mem-tile.good { background: #14532D; border-color: var(--green); color: #DCFCE7; }
+  .mem-tile.bad { background: #7F1D1D; border-color: var(--red); color: #FEE2E2; }
+
+  /* Stroop Laser Focus */
+  .stroop-word {
+    font-size: 42px; font-weight: 900; text-align: center; padding: 20px 10px;
+    border-radius: 14px; background: #090E1D; border: 1px solid var(--border); margin: 10px 0;
+    letter-spacing: 2px;
+  }
+  .color-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  /* Boss Arena Canvas + Quiz */
+  #arenaCanvas {
+    width: 100%; height: 190px; display: block; border-radius: 12px;
+    background: radial-gradient(circle at 50% 30%, #1E293B, #070B19);
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 560px) { .opt-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    text-align: left; padding: 11px 12px; border-radius: 10px; font-size: 13.5px;
+  }
+  .opt-btn.correct { background: #14532D; border-color: var(--green); color: #DCFCE7; }
+  .opt-btn.wrong { background: #7F1D1D; border-color: var(--red); color: #FEE2E2; }
+
+  textarea, input[type="text"] {
+    width: 100%; background: #090E1D; color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-size: 13px;
+  }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #1E293B; color: #fff;
+    border: 1px solid var(--gold); padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    font-weight: 600; z-index: 99; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .hidden { display: none; }
+  footer { text-align: center; padding: 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>⚡ FocusForge: <span style="color:var(--gold)">Memory &amp; Study Arena</span></h1>
+    <small>Forced-Focus Study • Neural Memory • Reflex Training</small>
+  </div>
+  <div class="hud">
+    <span class="pill gold" id="hudRank">Rank: Cadet</span>
+    <span class="pill cyan" id="hudXp">XP: 0</span>
+    <span class="pill green" id="hudStreak">Streak: 0</span>
+    <button class="btn-dark" id="btnMute" type="button">🔊 Sound On</button>
+  </div>
+</header>
+
+<main>
+  <div class="nav-tabs">
+    <button class="btn-gold" id="navFocus" type="button">1. Study Lock-In</button>
+    <button class="btn-dark" id="navMemory" type="button">2. Neural Memory Grid</button>
+    <button class="btn-dark" id="navLaser" type="button">3. Laser Focus (Stroop)</button>
+    <button class="btn-dark" id="navBoss" type="button">4. Study Boss Battle</button>
+    <button class="btn-dark" id="navDeck" type="button">5. My Study Deck</button>
+<button class="btn-dark" id="navSchulte" type="button">6. Schulte Speed-Scan</button>
+  </div>
+
+  <!-- 1. STUDY LOCK-IN -->
+  <section id="viewFocus" class="grid-2">
+    <div class="card">
+      <h2>🔒 Focus Lock-In Sprint</h2>
+      <div class="sub">Stay locked in on this tab while studying. Switching tabs drains your Shield! Complete a sprint or solve Boss Questions to unlock XP.</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-dark sprint-opt active" data-min="1" type="button">1 Min Blitz</button>
+        <button class="btn-dark sprint-opt" data-min="5" type="button">5 Min Sprint</button>
+        <button class="btn-dark sprint-opt" data-min="15" type="button">15 Min Deep</button>
+        <button class="btn-dark sprint-opt" data-min="25" type="button">25 Min Pomodoro</button>
+      </div>
+      <div class="timer-ring" id="timerDisplay">01:00</div>
+      <div class="bar-wrap"><div class="bar-fill" id="timerBar"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;">
+        <span id="shieldText">Focus Shield: 100%</span>
+        <span id="lockStatus">Ready to Lock In</span>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+        <button class="btn-gold" id="btnStartLock" type="button">Start Focus Lock</button>
+        <button class="btn-red hidden" id="btnStopLock" type="button">Abort (-10 XP)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📖 Active Study Card (Memorize Before Boss!)</h3>
+      <div class="sub">Study these cards while your timer runs. The Boss Battle will test you on them!</div>
+      <div id="studyCardBox" style="background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;min-height:160px;">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;" id="scTag">CARD 1</div>
+        <div style="font-size:22px;font-weight:800;margin:6px 0;" id="scTerm">—</div>
+        <div style="font-size:14px;color:#E2E8F0;" id="scAns">—</div>
+        <div style="font-size:12px;color:var(--cyan);margin-top:8px;" id="scHint">—</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn-dark" id="btnPrevCard" type="button" style="flex:1;">← Prev</button>
+        <button class="btn-cyan" id="btnNextCard" type="button" style="flex:1;">Next Card →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. NEURAL MEMORY GRID -->
+  <section id="viewMemory" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2>🧠 Neural Echo — Working Memory Grid</h2>
+        <div class="sub" style="margin:0;">Watch the glowing sequence and tap the tiles in exact order (or Reverse Mode for 2× XP!).</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill cyan" id="memLevelPill">Span: 3</span>
+        <button class="btn-dark" id="btnReverseMode" type="button">Mode: Forward</button>
+        <button class="btn-gold" id="btnStartMem" type="button">Start Round</button>
+      </div>
+    </div>
+    <div class="mem-grid" id="memGrid"></div>
+    <div id="memStatus" style="text-align:center;font-weight:700;color:var(--gold);min-height:22px;">Tap "Start Round" to begin memory training.</div>
+  </section>
+
+  <!-- 3. STROOP LASER FOCUS -->
+  <section id="viewLaser" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2>🎯 Laser Focus — Distraction Filter (Stroop)</h2>
+        <div class="sub" style="margin:0;">Tap the <b>INK COLOR</b> of the word below, NOT what the word spells! Trains impulse control &amp; rapid focus.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill gold" id="stroopTimer">30s</span>
+        <span class="pill green" id="stroopScore">Score: 0</span>
+        <button class="btn-gold" id="btnStartStroop" type="button">Start 30s Drill</button>
+      </div>
+    </div>
+    <div class="bar-wrap" style="margin-top:10px;"><div class="bar-fill" id="stroopBar"></div></div>
+    <div class="stroop-word" id="stroopWord">READY</div>
+    <div class="color-btns" id="stroopBtns"></div>
+  </section>
+
+  <!-- 4. STUDY BOSS BATTLE -->
+  <section id="viewBoss" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <div>
+        <h2>⚔️ Study Boss Battle — Forced Active Recall</h2>
+        <div class="sub" style="margin:0;">Answer before the 12-second fuse burns out! Correct recall hits the Boss; hesitation or errors hit your Focus HP.</div>
+      </div>
+      <button class="btn-gold" id="btnStartBoss" type="button">New Boss Fight</button>
+    </div>
+    <canvas id="arenaCanvas"></canvas>
+    <div class="bar-wrap" style="margin-bottom:10px;"><div class="bar-fill" id="bossFuse" style="background:linear-gradient(90deg,#FACC15,#F87171);"></div></div>
+    <div id="bossQ" style="font-size:17px;font-weight:700;">Press "New Boss Fight" to challenge the Distraction Boss!</div>
+    <div class="opt-grid" id="bossOpts"></div>
+  </section>
+
+  <!-- 5. CUSTOM STUDY DECK -->
+  <section id="viewDeck" class="card hidden">
+    <h2>📚 Custom Study Deck (Force Yourself to Learn Anything)</h2>
+    <div class="sub">Add your own questions, formulas, GK facts, or vocab in <code>Term | Answer | Hint</code> format (one per line). Both Study Cards and Boss Battles will immediately test you on them!</div>
+    <textarea id="deckInput" rows="7" placeholder="Example:&#10;Ephemeral | Lasting for a very short time | Synonym: Transient, Fleeting&#10;Article 32 | Right to Constitutional Remedies | Heart and soul of Constitution"></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn-gold" id="btnSaveDeck" type="button">Add to Study Deck</button>
+      <button class="btn-dark" id="btnResetDeck" type="button">Restore Default Brain Bank</button>
+      <span id="deckCount" class="pill cyan" style="align-self:center;">0 Cards Loaded</span>
+    </div>
+  </section>
+  <!-- 6. SCHULTE SPEED-SCAN -->
+  <section id="viewSchulte" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2>👁️ Schulte Table (1–25 Peripheral Focus)</h2>
+        <div class="sub" style="margin:0;">Keep your eyes near the center and tap <b>1 → 25</b> in exact order as fast as possible! Improves reading speed &amp; concentration.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill cyan" id="schulteNext">Next: 1</span>
+        <span class="pill gold" id="schulteTime">0.0s</span>
+        <button class="btn-gold" id="btnStartSchulte" type="button">New 5×5 Grid</button>
+      </div>
+    </div>
+    <div id="schulteGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:360px;margin:14px auto;"></div>
+    <div id="schulteBest" style="text-align:center;font-size:12.5px;color:var(--muted);">Best Time: —</div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<footer>Made by Shiv Shankar ♥ MRPSS Pvt. Ltd. • FocusForge Memory &amp; Study Arena</footer>
+
+<script>
+// --- Safe Storage ---
+function sGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function sSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+// --- Web Audio Synth ---
+let audioCtx = null, muted = false;
+function tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+// --- Toast ---
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+// --- Built-in Brain Bank ---
+const DEFAULT_DECK = [
+  { term: 'Ephemeral', ans: 'Lasting for a very short time', hint: 'Syn: Transient, Fleeting • Ant: Permanent' },
+  { term: 'Ubiquitous', ans: 'Present, appearing, or found everywhere', hint: 'Syn: Omnipresent, Pervasive • Ant: Rare' },
+  { term: 'Nadir', ans: 'The lowest or most unsuccessful point', hint: 'Syn: Rock bottom • Ant: Zenith, Apex' },
+  { term: 'Obfuscate', ans: 'Make obscure, unclear, or unintelligible', hint: 'Syn: Mystify • Ant: Illuminate, Clarify' },
+  { term: 'Magnanimous', ans: 'Generous or forgiving, especially to a rival', hint: 'Syn: Benevolent • Ant: Petty, Vindictive' },
+  { term: 'Clandestine', ans: 'Kept secret or done secretively', hint: 'Syn: Covert, Furtive • Ant: Conspicuous' },
+  { term: 'Reticent', ans: 'Not revealing thoughts or feelings readily', hint: 'Syn: Taciturn, Reserved • Ant: Garrulous' },
+  { term: 'Sanguine', ans: 'Optimistic or positive in a difficult situation', hint: 'Syn: Hopeful, Confident • Ant: Pessimistic' },
+  { term: 'Fastidious', ans: 'Very attentive to accuracy and detail', hint: 'Syn: Meticulous • Ant: Careless' },
+  { term: 'Perfidious', ans: 'Deceitful and untrustworthy', hint: 'Syn: Treacherous • Ant: Loyal, Faithful' },
+  { term: 'Bolt from the blue', ans: 'A sudden, completely unexpected event', hint: 'Idiom • Unexpected shock' },
+  { term: 'At sea', ans: 'Completely confused or bewildered', hint: 'Idiom • Lost' },
+  { term: 'Ohm’s Law', ans: 'V = I × R (Voltage = Current × Resistance)', hint: 'Physics • SI Unit of Resistance: Ohm' },
+  { term: 'Mitochondria', ans: 'Powerhouse of the cell (produces ATP)', hint: 'Biology • Has its own DNA' },
+  { term: 'Article 21', ans: 'Protection of Life and Personal Liberty', hint: 'Polity • Fundamental Right' },
+  { term: 'Treaty of Paris (1763)', ans: 'Ended the Seven Years War', hint: 'History • Britain gained colonial supremacy' }
+];
+
+let deck = sGet('ff_deck', DEFAULT_DECK);
+let xp = sGet('ff_xp', 0);
+let streak = sGet('ff_streak', 0);
+let cardIdx = 0;
+
+function updateHud() {
+  const rank = xp >= 1000 ? 'General' : xp >= 500 ? 'Major' : xp >= 250 ? 'Captain' : xp >= 100 ? 'Lieutenant' : 'Cadet';
+  document.getElementById('hudRank').textContent = `Rank: ${rank}`;
+  document.getElementById('hudXp').textContent = `XP: ${xp}`;
+  document.getElementById('hudStreak').textContent = `Streak: ${streak}`;
+  document.getElementById('deckCount').textContent = `${deck.length} Cards Loaded`;
+  sSet('ff_xp', xp); sSet('ff_streak', streak);
+}
+
+function addXp(pts, good = true) {
+  xp = Math.max(0, xp + pts);
+  streak = good ? streak + 1 : 0;
+  updateHud();
+}
+
+// --- Navigation ---
+const views = {
+  navFocus: 'viewFocus',
+  navMemory: 'viewMemory',
+  navLaser: 'viewLaser',
+  navBoss: 'viewBoss',
+  navDeck: 'viewDeck'
+};
+function setTab(activeId) {
+  Object.entries(views).forEach(([btnId, viewId]) => {
+    document.getElementById(viewId).classList.toggle('hidden', btnId !== activeId);
+    document.getElementById(btnId).className = btnId === activeId ? 'btn-gold' : 'btn-dark';
+  });
+  if (activeId === 'navBoss') sizeArenaCanvas();
+}
+Object.keys(views).forEach(id => {
+  document.getElementById(id).addEventListener('click', () => setTab(id));
+});
+
+document.getElementById('btnMute').addEventListener('click', () => {
+  muted = !muted;
+  document.getElementById('btnMute').textContent = muted ? '🔇 Muted' : '🔊 Sound On';
+});
+
+// --- 1. Study Card & Focus Lock ---
+function renderStudyCard() {
+  const c = deck[cardIdx % deck.length];
+  document.getElementById('scTag').textContent = `CARD ${(cardIdx % deck.length) + 1} / ${deck.length}`;
+  document.getElementById('scTerm').textContent = c.term;
+  document.getElementById('scAns').textContent = c.ans;
+  document.getElementById('scHint').textContent = c.hint || '';
+}
+document.getElementById('btnPrevCard').addEventListener('click', () => { cardIdx = (cardIdx - 1 + deck.length) % deck.length; renderStudyCard(); tone(440, 0.06); });
+document.getElementById('btnNextCard').addEventListener('click', () => { cardIdx = (cardIdx + 1) % deck.length; renderStudyCard(); tone(520, 0.06); });
+
+let sprintMins = 1, lockSecs = 60, lockTotal = 60, lockIv = null, shield = 100;
+document.querySelectorAll('.sprint-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (lockIv) return;
+    document.querySelectorAll('.sprint-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sprintMins = Number(btn.dataset.min);
+    lockSecs = sprintMins * 60; lockTotal = lockSecs;
+    updateTimerUI();
+  });
+});
+
+function updateTimerUI() {
+  const m = String(Math.floor(lockSecs / 60)).padStart(2, '0');
+  const s = String(lockSecs % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  const pct = lockTotal ? ((lockTotal - lockSecs) / lockTotal) * 100 : 0;
+  document.getElementById('timerBar').style.width = `${pct}%`;
+  document.getElementById('shieldText').textContent = `Focus Shield: ${shield}%`;
+}
+
+document.getElementById('btnStartLock').addEventListener('click', () => {
+  if (lockIv) return;
+  shield = 100; lockSecs = sprintMins * 60; lockTotal = lockSecs;
+  document.getElementById('btnStartLock').classList.add('hidden');
+  document.getElementById('btnStopLock').classList.remove('hidden');
+  document.getElementById('lockStatus').textContent = 'Locked In! Stay on this tab!';
+  tone(660, 0.14);
+  lockIv = setInterval(() => {
+    if (document.hidden) {
+      shield = Math.max(0, shield - 10);
+      if (shield === 0) {
+        clearInterval(lockIv); lockIv = null;
+        addXp(-15, false);
+        document.getElementById('btnStartLock').classList.remove('hidden');
+        document.getElementById('btnStopLock').classList.add('hidden');
+        document.getElementById('lockStatus').textContent = 'Shield Broken! Stay focused!';
+        showToast('Focus Shield broke because you left the tab! (-15 XP)');
+        return;
+      }
+    }
+    lockSecs--;
+    updateTimerUI();
+    if (lockSecs <= 0) {
+      clearInterval(lockIv); lockIv = null;
+      const bonus = sprintMins * 20;
+      addXp(bonus, true);
+      tone(880, 0.25, 'triangle');
+      document.getElementById('btnStartLock').classList.remove('hidden');
+      document.getElementById('btnStopLock').classList.add('hidden');
+      document.getElementById('lockStatus').textContent = `Sprint Complete! +${bonus} XP!`;
+      showToast(`Sprint Complete! +${bonus} XP earned — now test yourself in Boss Battle!`);
+    }
+  }, 1000);
+});
+
+document.getElementById('btnStopLock').addEventListener('click', () => {
+  clearInterval(lockIv); lockIv = null;
+  addXp(-10, false);
+  lockSecs = sprintMins * 60; updateTimerUI();
+  document.getElementById('btnStartLock').classList.remove('hidden');
+  document.getElementById('btnStopLock').classList.add('hidden');
+  document.getElementById('lockStatus').textContent = 'Sprint Aborted (-10 XP)';
+  tone(220, 0.2, 'sawtooth');
+});
+
+// --- 2. Neural Memory Grid ---
+const MEM_LABELS = ['FOCUS', 'RECALL', 'LOGIC', 'GRIT', 'CALM', 'SHARP', 'SPEED', 'UNITY', 'VICTORY'];
+let memSeq = [], memUser = [], memSpan = 3, memReverse = false, memLock = true;
+const memGrid = document.getElementById('memGrid');
+
+for (let i = 0; i < 9; i++) {
+  const tile = document.createElement('div');
+  tile.className = 'mem-tile';
+  tile.dataset.idx = i;
+  tile.innerHTML = `<span style="font-size:18px;color:var(--cyan);">${i + 1}</span><span>${MEM_LABELS[i]}</span>`;
+  tile.addEventListener('click', () => onMemTileClick(i, tile));
+  memGrid.appendChild(tile);
+}
+
+document.getElementById('btnReverseMode').addEventListener('click', () => {
+  memReverse = !memReverse;
+  document.getElementById('btnReverseMode').textContent = memReverse ? 'Mode: Reverse (2× XP)' : 'Mode: Forward';
+});
+
+document.getElementById('btnStartMem').addEventListener('click', startMemRound);
+
+function startMemRound() {
+  memLock = true; memUser = []; memSeq = [];
+  for (let i = 0; i < memSpan; i++) memSeq.push(Math.floor(Math.random() * 9));
+  document.getElementById('memLevelPill').textContent = `Span: ${memSpan}`;
+  document.getElementById('memStatus').textContent = 'Memorize the sequence...';
+  const tiles = memGrid.querySelectorAll('.mem-tile');
+  let step = 0;
+  const iv = setInterval(() => {
+    tiles.forEach(t => t.classList.remove('lit', 'good', 'bad'));
+    if (step >= memSeq.length) {
+      clearInterval(iv);
+      memLock = false;
+      document.getElementById('memStatus').textContent = memReverse
+        ? `Tap ${memSpan} tiles in REVERSE order!`
+        : `Tap ${memSpan} tiles in EXACT order!`;
+      return;
+    }
+    const idx = memSeq[step];
+    tiles[idx].classList.add('lit');
+    tone(360 + idx * 55, 0.14);
+    setTimeout(() => tiles[idx].classList.remove('lit'), 420);
+    step++;
+  }, 620);
+}
+
+function onMemTileClick(idx, tile) {
+  if (memLock) return;
+  const targetSeq = memReverse ? [...memSeq].reverse() : memSeq;
+  const pos = memUser.length;
+  if (idx === targetSeq[pos]) {
+    memUser.push(idx);
+    tile.classList.add('good');
+    tone(500 + pos * 60, 0.09);
+    setTimeout(() => tile.classList.remove('good'), 240);
+    if (memUser.length === targetSeq.length) {
+      memLock = true;
+      const pts = memSpan * (memReverse ? 10 : 5);
+      addXp(pts, true);
+      memSpan = Math.min(9, memSpan + 1);
+      document.getElementById('memLevelPill').textContent = `Span: ${memSpan}`;
+      document.getElementById('memStatus').textContent = `Perfect! +${pts} XP! Next Span: ${memSpan}`;
+      tone(880, 0.2, 'triangle');
+    }
+  } else {
+    memLock = true;
+    tile.classList.add('bad');
+    setTimeout(() => tile.classList.remove('bad'), 350);
+    addXp(-5, false);
+    memSpan = Math.max(3, memSpan - 1);
+    document.getElementById('memLevelPill').textContent = `Span: ${memSpan}`;
+    document.getElementById('memStatus').textContent = 'Mismatch! Focus and try again.';
+    tone(180, 0.25, 'sawtooth');
+  }
+}
+
+// --- 3. Stroop Laser Focus ---
+const COLORS = [
+  { name: 'RED', hex: '#F87171' },
+  { name: 'BLUE', hex: '#38BDF8' },
+  { name: 'GREEN', hex: '#4ADE80' },
+  { name: 'YELLOW', hex: '#FACC15' }
+];
+let stroopActive = false, stroopSecs = 30, stroopPts = 0, stroopIv = null, stroopAnswer = '';
+
+const stroopBtns = document.getElementById('stroopBtns');
+COLORS.forEach(c => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn-dark';
+  b.style.borderColor = c.hex;
+  b.style.color = c.hex;
+  b.style.padding = '14px';
+  b.style.fontSize = '15px';
+  b.textContent = c.name;
+  b.addEventListener('click', () => handleStroop(c.name));
+  stroopBtns.appendChild(b);
+});
+
+document.getElementById('btnStartStroop').addEventListener('click', () => {
+  clearInterval(stroopIv);
+  stroopActive = true; stroopSecs = 30; stroopPts = 0;
+  document.getElementById('stroopScore').textContent = 'Score: 0';
+  nextStroop();
+  stroopIv = setInterval(() => {
+    stroopSecs--;
+    document.getElementById('stroopTimer').textContent = `${stroopSecs}s`;
+    document.getElementById('stroopBar').style.width = `${(stroopSecs / 30) * 100}%`;
+    if (stroopSecs <= 0) {
+      clearInterval(stroopIv); stroopActive = false;
+      document.getElementById('stroopWord').textContent = `DONE! +${stroopPts * 3} XP`;
+      document.getElementById('stroopWord').style.color = '#FACC15';
+      addXp(stroopPts * 3, true);
+      tone(840, 0.22, 'triangle');
+    }
+  }, 1000);
+});
+
+function nextStroop() {
+  const wordObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const inkObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+  stroopAnswer = inkObj.name;
+  const el = document.getElementById('stroopWord');
+  el.textContent = wordObj.name;
+  el.style.color = inkObj.hex;
+}
+
+function handleStroop(choice) {
+  if (!stroopActive) return;
+  if (choice === stroopAnswer) {
+    stroopPts++;
+    tone(700, 0.08);
+  } else {
+    stroopPts = Math.max(0, stroopPts - 1);
+    tone(200, 0.14, 'sawtooth');
+  }
+  document.getElementById('stroopScore').textContent = `Score: ${stroopPts}`;
+  nextStroop();
+}
+
+// --- 4. Study Boss Battle (Canvas + Active Recall) ---
+const canvas = document.getElementById('arenaCanvas');
+const ctx = canvas.getContext('2d');
+let playerHp = 100, bossHp = 100, bossFuseIv = null, bossFuse = 100, bossAnswered = true;
+let particles = [], bossShake = 0, playerShake = 0, currentBossCard = null;
+
+function sizeArenaCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(300, Math.floor(rect.width));
+  canvas.height = 190;
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 16; i++) {
+    particles.push({
+      x, y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6,
+      life: 28, color
+    });
+  }
+}
+
+function drawArena() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width, h = canvas.height;
+  // Player Knight (left)
+  const px = 65 + (playerShake > 0 ? (Math.random() - 0.5) * 8 : 0);
+  if (playerShake > 0) playerShake--;
+  ctx.fillStyle = '#38BDF8';
+  ctx.beginPath(); ctx.arc(px, h / 2, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0F172A'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('YOU', px, h / 2 + 4);
+  // Player HP Bar
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(22, 16, 120, 12);
+  ctx.fillStyle = '#4ADE80'; ctx.fillRect(22, 16, Math.max(0, (playerHp / 100) * 120), 12);
+  ctx.fillStyle = '#F8FAFC'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(`Focus HP: ${playerHp}%`, 22, 42);
+
+  // Boss (right)
+  const bx = w - 75 + (bossShake > 0 ? (Math.random() - 0.5) * 10 : 0);
+  if (bossShake > 0) bossShake--;
+  ctx.fillStyle = '#F87171';
+  ctx.beginPath(); ctx.arc(bx, h / 2, 32, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0F172A'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('DISTRACT', bx, h / 2 - 2);
+  ctx.fillText('BOSS', bx, h / 2 + 12);
+  // Boss HP Bar
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(w - 142, 16, 120, 12);
+  ctx.fillStyle = '#F87171'; ctx.fillRect(w - 142, 16, Math.max(0, (bossHp / 100) * 120), 12);
+  ctx.fillStyle = '#F8FAFC'; ctx.textAlign = 'right';
+  ctx.fillText(`Boss HP: ${bossHp}%`, w - 22, 42);
+
+  // Particles
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+  requestAnimationFrame(drawArena);
+}
+
+document.getElementById('btnStartBoss').addEventListener('click', startBossFight);
+
+function startBossFight() {
+  sizeArenaCanvas();
+  playerHp = 100; bossHp = 100;
+  nextBossQuestion();
+}
+
+function nextBossQuestion() {
+  clearInterval(bossFuseIv);
+  if (bossHp <= 0) {
+    addXp(60, true);
+    tone(920, 0.3, 'triangle');
+    document.getElementById('bossQ').textContent = '🏆 VICTORY! You defeated the Distraction Boss! (+60 XP)';
+    document.getElementById('bossOpts').innerHTML = '';
+    return;
+  }
+  if (playerHp <= 0) {
+    addXp(-10, false);
+    tone(160, 0.35, 'sawtooth');
+    document.getElementById('bossQ').textContent = '💥 Focus Depleted! Review your Study Cards and try again.';
+    document.getElementById('bossOpts').innerHTML = '';
+    return;
+  }
+
+  bossAnswered = false;
+  bossFuse = 100;
+  const idx = Math.floor(Math.random() * deck.length);
+  currentBossCard = deck[idx];
+  const distractors = deck.filter((_, i) => i !== idx).sort(() => Math.random() - 0.5).slice(0, 3).map(c => c.ans);
+  const opts = [currentBossCard.ans, ...distractors].sort(() => Math.random() - 0.5);
+
+  document.getElementById('bossQ').textContent = `Recall Meaning / Answer for: "${currentBossCard.term}"`;
+  const box = document.getElementById('bossOpts');
+  box.innerHTML = '';
+  opts.forEach(opt => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt-btn';
+    b.textContent = opt;
+    b.addEventListener('click', () => handleBossAnswer(opt, b));
+    box.appendChild(b);
+  });
+
+  bossFuseIv = setInterval(() => {
+    bossFuse -= 1.6;
+    document.getElementById('bossFuse').style.width = `${Math.max(0, bossFuse)}%`;
+    if (bossFuse <= 0) {
+      clearInterval(bossFuseIv);
+      if (!bossAnswered) {
+        bossAnswered = true;
+        playerHp = Math.max(0, playerHp - 25);
+        playerShake = 15;
+        addXp(0, false);
+        tone(190, 0.25, 'sawtooth');
+        showToast(`Time up! Answer: ${currentBossCard.ans}`);
+        setTimeout(nextBossQuestion, 1100);
+      }
+    }
+  }, 180);
+}
+
+function handleBossAnswer(choice, btn) {
+  if (bossAnswered) return;
+  bossAnswered = true;
+  clearInterval(bossFuseIv);
+  const allBtns = document.querySelectorAll('#bossOpts .opt-btn');
+  if (choice === currentBossCard.ans) {
+    btn.classList.add('correct');
+    bossHp = Math.max(0, bossHp - 25);
+    bossShake = 16;
+    spawnParticles(canvas.width - 75, canvas.height / 2, '#FACC15');
+    addXp(15, true);
+    tone(760, 0.14);
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.textContent === currentBossCard.ans) b.classList.add('correct'); });
+    playerHp = Math.max(0, playerHp - 20);
+    playerShake = 15;
+    spawnParticles(65, canvas.height / 2, '#F87171');
+    addXp(0, false);
+    tone(200, 0.22, 'sawtooth');
+  }
+  setTimeout(nextBossQuestion, 950);
+}
+
+// --- 5. Custom Study Deck ---
+document.getElementById('btnSaveDeck').addEventListener('click', () => {
+  const raw = document.getElementById('deckInput').value.trim();
+  if (!raw) { showToast('Paste at least one line: Term | Answer | Hint'); return; }
+  const parsed = raw.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p.length >= 2 && p[0] && p[1]);
+  if (!parsed.length) { showToast('Use format: Term | Answer | Hint'); return; }
+  const newCards = parsed.map(p => ({ term: p[0], ans: p[1], hint: p[2] || 'Custom Study Card' }));
+  deck = [...newCards, ...deck];
+  sSet('ff_deck', deck);
+  cardIdx = 0; renderStudyCard(); updateHud();
+  document.getElementById('deckInput').value = '';
+  showToast(`Added ${newCards.length} study cards! Challenge the Boss now!`);
+});
+
+document.getElementById('btnResetDeck').addEventListener('click', () => {
+  deck = [...DEFAULT_DECK];
+  sSet('ff_deck', deck);
+  cardIdx = 0; renderStudyCard(); updateHud();
+  showToast('Restored default Brain Bank!');
+});
+
+window.addEventListener('resize', sizeArenaCanvas);
+window.onload = () => {
+  updateHud();
+  renderStudyCard();
+  sizeArenaCanvas();
+  requestAnimationFrame(drawArena);
+};
+
+// --- 6. Schulte Table 1-25 ---
+let schNext = 1, schStart = 0, schIv = null, schBest = sGet('ff_sch_best', null);
+if (schBest) document.getElementById('schulteBest').textContent = `Best Time: ${schBest.toFixed(1)}s`;
+views.navSchulte = 'viewSchulte';
+document.getElementById('navSchulte').addEventListener('click', () => setTab('navSchulte'));
+document.getElementById('btnStartSchulte').addEventListener('click', startSchulte);
+
+function startSchulte() {
+  clearInterval(schIv);
+  schNext = 1;
+  document.getElementById('schulteNext').textContent = 'Next: 1';
+  document.getElementById('schulteTime').textContent = '0.0s';
+  const nums = Array.from({length: 25}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+  const grid = document.getElementById('schulteGrid');
+  grid.innerHTML = '';
+  schStart = performance.now();
+  schIv = setInterval(() => {
+    document.getElementById('schulteTime').textContent = `${((performance.now() - schStart) / 1000).toFixed(1)}s`;
+  }, 100);
+  nums.forEach(n => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-dark';
+    b.style.padding = '14px 0';
+    b.style.fontSize = '16px';
+    b.textContent = n;
+    b.addEventListener('click', () => {
+      if (n === schNext) {
+        b.style.background = '#14532D';
+        b.style.borderColor = '#4ADE80';
+        b.disabled = true;
+        tone(380 + n * 18, 0.06);
+        schNext++;
+        if (schNext > 25) {
+          clearInterval(schIv);
+          const sec = (performance.now() - schStart) / 1000;
+          document.getElementById('schulteNext').textContent = 'Done!';
+          addXp(40, true);
+          tone(880, 0.25, 'triangle');
+          if (!schBest || sec < schBest) {
+            schBest = sec;
+            sSet('ff_sch_best', sec);
+            document.getElementById('schulteBest').textContent = `Best Time: ${sec.toFixed(1)}s (NEW RECORD!)`;
+          }
+          showToast(`Schulte 1–25 complete in ${sec.toFixed(1)}s! +40 XP`);
+        } else {
+          document.getElementById('schulteNext').textContent = `Next: ${schNext}`;
+        }
+      } else {
+        tone(190, 0.12, 'sawtooth');
+      }
+    });
+    grid.appendChild(b);
+  });
+}
+startSchulte();
+
+</script>
+</body>
+</html>

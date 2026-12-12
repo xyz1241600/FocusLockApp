@@ -47,7 +47,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
-        android:text="Your 3 Allowed Apps:"
+        android:text="Your Allowed Apps:"
         android:textColor="#94A3B8"
         android:textSize="13sp" />
 
@@ -59,6 +59,16 @@
         android:orientation="vertical" />
 
     <Button
+        android:id="@+id/btnOpenArenaBlocker"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#FACC15"
+        android:text="⚡ Train Focus in Brain Arena"
+        android:textColor="#0F172A"
+        android:textStyle="bold" />
+
+    <Button
         android:id="@+id/btnGoHome"
         android:layout_width="match_parent"
         android:layout_height="52dp"
@@ -66,4 +76,14 @@
         android:backgroundTint="#334155"
         android:text="Go to Home Screen"
         android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/btnEmergencyExitBlocker"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Emergency Exit (20s Wait + Pledge)"
+        android:textColor="#94A3B8"
+        android:textSize="12sp" />
 </LinearLayout>

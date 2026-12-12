@@ -40,6 +40,11 @@
         </activity>
 
         <activity
+            android:name=".BrainArenaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FocusLockApp" />
+
+        <activity
             android:name=".BlockerActivity"
             android:excludeFromRecents="true"
             android:exported="false"

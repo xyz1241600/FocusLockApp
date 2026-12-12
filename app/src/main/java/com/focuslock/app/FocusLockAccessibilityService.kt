@@ -16,7 +16,8 @@ class FocusLockAccessibilityService : AccessibilityService() {
         if (!FocusLockManager.isLockActive(this)) return
 
         val pkg = event.packageName?.toString() ?: return
-        if (FocusLockManager.isPackageAllowed(this, pkg)) return
+        val cls = event.className?.toString()
+        if (FocusLockManager.isEventAllowed(this, pkg, cls)) return
 
         // Throttle rapid duplicate launches for the same package
         val now = System.currentTimeMillis()

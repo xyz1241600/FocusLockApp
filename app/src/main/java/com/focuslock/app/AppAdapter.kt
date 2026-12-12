@@ -14,7 +14,7 @@ data class AppEntry(
 )
 
 class AppAdapter(
-    private val maxSelection: Int = 3,
+    private val maxSelection: Int = Int.MAX_VALUE,
     private val onSelectionChanged: (Set<String>) -> Unit
 ) : RecyclerView.Adapter<AppAdapter.AppViewHolder>() {
 
@@ -22,10 +22,17 @@ class AppAdapter(
     private var filteredApps: List<AppEntry> = emptyList()
     private val selectedPackages = linkedSetOf<String>()
 
-    fun submitList(apps: List<AppEntry>) {
+    fun submitList(apps: List<AppEntry>, preselected: Collection<String> = emptyList()) {
         allApps = apps
         filteredApps = apps
+        selectedPackages.clear()
+        for (pkg in preselected) {
+            if (apps.any { it.packageName == pkg } && selectedPackages.size < maxSelection) {
+                selectedPackages.add(pkg)
+            }
+        }
         notifyDataSetChanged()
+        onSelectionChanged(selectedPackages.toSet())
     }
 
     fun filter(query: String) {

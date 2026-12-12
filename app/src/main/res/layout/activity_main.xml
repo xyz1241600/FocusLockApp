@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Pick 3 apps, set a timer, and lock everything else out."
+            android:text="Pick any apps you need (NDA Vocab default), lock distractions out &amp; train your brain • Shiv Shankar ♥ MRPSS Pvt. Ltd."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
@@ -247,7 +247,17 @@
                 android:layout_height="54dp"
                 android:layout_marginTop="20dp"
                 android:enabled="false"
-                android:text="Turn On &amp; Choose 3 Apps" />
+                android:text="Turn On &amp; Choose Allowed Apps" />
+
+            <Button
+                android:id="@+id/btnOpenArenaHome"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#FACC15"
+                android:text="⚡ Open FocusForge Brain Arena"
+                android:textColor="#0F172A"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- STEP 2: PICK 3 APPS -->
@@ -263,7 +273,7 @@
                 android:id="@+id/tvSelectionCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Step 2: Select 3 Allowed Apps (0 / 3)"
+                android:text="Step 2: Select Allowed Apps (0 selected)"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -439,6 +449,26 @@
                 android:padding="14dp"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnOpenArenaActive"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#FACC15"
+                android:text="⚡ Train Memory &amp; Study in Brain Arena"
+                android:textColor="#0F172A"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnEmergencyExitMain"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Emergency Exit (20s Wait + Pledge)"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
         </LinearLayout>
 
     </LinearLayout>

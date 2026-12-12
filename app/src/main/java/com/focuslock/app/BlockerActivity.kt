@@ -55,7 +55,15 @@ class BlockerActivity : AppCompatActivity() {
 
         populateAllowedButtons()
 
+        binding.btnOpenArenaBlocker.setOnClickListener {
+            startActivity(Intent(this, BrainArenaActivity::class.java))
+        }
         binding.btnGoHome.setOnClickListener { goHome() }
+        binding.btnEmergencyExitBlocker.setOnClickListener {
+            EmergencyExitDialog.show(this) {
+                finish()
+            }
+        }
     }
 
     override fun onResume() {
@@ -70,8 +78,9 @@ class BlockerActivity : AppCompatActivity() {
 
     private fun populateAllowedButtons() {
         binding.containerAllowedButtons.removeAllViews()
-        val allowed = FocusLockManager.getAllowedPackages(this)
+        val allowed = FocusLockManager.getAllowedPackages(this) + FocusLockManager.DEFAULT_ALLOWED_PACKAGES
         for (pkg in allowed) {
+            val launch = packageManager.getLaunchIntentForPackage(pkg) ?: continue
             val label = try {
                 val info = packageManager.getApplicationInfo(pkg, 0)
                 packageManager.getApplicationLabel(info).toString()
@@ -81,11 +90,8 @@ class BlockerActivity : AppCompatActivity() {
             val btn = Button(this).apply {
                 text = "Open $label"
                 setOnClickListener {
-                    val launch = packageManager.getLaunchIntentForPackage(pkg)
-                    if (launch != null) {
-                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(launch)
-                    }
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(launch)
                 }
             }
             binding.containerAllowedButtons.addView(btn)

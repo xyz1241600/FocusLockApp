@@ -57,6 +57,20 @@ class MainActivity : AppCompatActivity() {
         setupPermissionButtons()
         setupAppPicker()
         setupTimerPicker()
+        binding.btnOpenArenaHome.setOnClickListener {
+            startActivity(Intent(this, BrainArenaActivity::class.java))
+        }
+        binding.btnOpenArenaActive.setOnClickListener {
+            startActivity(Intent(this, BrainArenaActivity::class.java))
+        }
+        binding.btnEmergencyExitMain.setOnClickListener {
+            EmergencyExitDialog.show(this) {
+                uiHandler.removeCallbacks(countdownRunnable)
+                currentStep = Step.PERMISSIONS
+                renderStep()
+                refreshPermissionUI()
+            }
+        }
     }
 
     override fun onResume() {
@@ -91,11 +105,13 @@ class MainActivity : AppCompatActivity() {
             if (currentStep == Step.ACTIVE_LOCK) View.VISIBLE else View.GONE
 
         if (currentStep == Step.ACTIVE_LOCK) {
-            val allowedNames = FocusLockManager.getAllowedPackages(this).map { pkg ->
-                appNamesByPackage[pkg] ?: pkg
+            val allowedPkgs = FocusLockManager.getAllowedPackages(this) + FocusLockManager.DEFAULT_ALLOWED_PACKAGES
+            val allowedNames = allowedPkgs.map { pkg ->
+                val baseName = appNamesByPackage[pkg] ?: if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "NDA Vocab" else pkg
+                if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "$baseName (Default)" else baseName
             }
             binding.tvActiveAllowedList.text =
-                "Allowed Apps (3):\n• " + allowedNames.joinToString("\n• ")
+                "Allowed Apps (${allowedNames.size}):\n• " + allowedNames.joinToString("\n• ")
         }
     }
 
@@ -171,10 +187,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupAppPicker() {
-        appAdapter = AppAdapter(maxSelection = 3) { selected ->
+        appAdapter = AppAdapter(maxSelection = Int.MAX_VALUE) { selected ->
+            val hasNda = selected.contains(FocusLockManager.NDA_VOCAB_PACKAGE)
+            val note = if (hasNda) " • NDA Vocab default" else " • NDA Vocab stays allowed"
             binding.tvSelectionCount.text =
-                "Step 2: Select 3 Allowed Apps (${selected.size} / 3)"
-            binding.btnNextToTimer.isEnabled = selected.size == 3
+                "Step 2: Select Allowed Apps (${selected.size} selected$note)"
+            binding.btnNextToTimer.isEnabled = true
         }
 
         binding.rvApps.layoutManager = LinearLayoutManager(this)
@@ -196,7 +214,7 @@ class MainActivity : AppCompatActivity() {
             .sortedBy { it.name.lowercase() }
 
         appNamesByPackage = entries.associate { it.packageName to it.name }
-        appAdapter.submitList(entries)
+        appAdapter.submitList(entries, FocusLockManager.DEFAULT_ALLOWED_PACKAGES)
 
         binding.etSearchApps.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -207,11 +225,13 @@ class MainActivity : AppCompatActivity() {
         })
 
         binding.btnNextToTimer.setOnClickListener {
-            val selectedNames = appAdapter.getSelectedPackages().map { pkg ->
-                appNamesByPackage[pkg] ?: pkg
+            val effective = appAdapter.getSelectedPackages() + FocusLockManager.DEFAULT_ALLOWED_PACKAGES
+            val selectedNames = effective.map { pkg ->
+                val baseName = appNamesByPackage[pkg] ?: if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "NDA Vocab" else pkg
+                if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "$baseName (Default)" else baseName
             }
             binding.tvAllowedSummary.text =
-                "Allowed Apps (3):\n• " + selectedNames.joinToString("\n• ")
+                "Allowed Apps (${selectedNames.size}):\n• " + selectedNames.joinToString("\n• ")
             currentStep = Step.SET_TIMER
             renderStep()
         }
@@ -241,13 +261,16 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val selectedPackages = appAdapter.getSelectedPackages()
-            val selectedNames = selectedPackages.map { appNamesByPackage[it] ?: it }
+            val selectedPackages = appAdapter.getSelectedPackages() + FocusLockManager.DEFAULT_ALLOWED_PACKAGES
+            val selectedNames = selectedPackages.map { pkg ->
+                val baseName = appNamesByPackage[pkg] ?: if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "NDA Vocab" else pkg
+                if (pkg == FocusLockManager.NDA_VOCAB_PACKAGE) "$baseName (Default)" else baseName
+            }
 
             AlertDialog.Builder(this)
                 .setTitle("Confirm Lockdown")
                 .setMessage(
-                    "Only these 3 apps will open:\n• ${selectedNames.joinToString("\n• ")}\n\n" +
+                    "Only these ${selectedNames.size} app(s) will open:\n• ${selectedNames.joinToString("\n• ")}\n\n" +
                         "Duration: ${hours}h ${minutes}m\n\n" +
                         "All other apps and Settings/Uninstall will be locked until the timer ends."
                 )
